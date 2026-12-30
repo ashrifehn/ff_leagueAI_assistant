@@ -6,6 +6,10 @@ from collections.abc import Iterable
 from datetime import date
 from pathlib import Path
 
+import anthropic
+from dotenv import load_dotenv
+
+from askjulio.assistant import ask
 from askjulio.config import (
     DATABASE,
     RAW_DIR,
@@ -130,6 +134,25 @@ def build(args: argparse.Namespace) -> None:
         print("Matches ESPN's standings and matchup scores.")
 
 
+def ask_question(args: argparse.Namespace) -> None:
+    load_dotenv(".env")
+    client = anthropic.Anthropic()
+    try:
+        answer = ask(" ".join(args.question), client)
+    except (TypeError, anthropic.AuthenticationError) as error:
+        # The SDK raises a plain TypeError when it finds no credentials at all.
+        if isinstance(error, TypeError) and "authentication" not in str(error):
+            raise
+        raise SystemExit("Sign in to the Claude API first. The README says how.") from None
+    except anthropic.APIStatusError as error:
+        raise SystemExit(f"Claude could not answer: {error.message}") from None
+    except anthropic.APIConnectionError:
+        raise SystemExit("Could not reach Claude. Check your internet connection.") from None
+    for lookup in answer.lookups:
+        print(f"Looked up {lookup}")
+    print(f"\n{answer.text}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="askjulio")
     commands = parser.add_subparsers(required=True)
@@ -155,6 +178,10 @@ def main() -> None:
 
     command = commands.add_parser("build", help="build the database")
     command.set_defaults(run=build)
+
+    command = commands.add_parser("ask", help="ask Claude about your league")
+    command.add_argument("question", nargs="+")
+    command.set_defaults(run=ask_question)
 
     args = parser.parse_args()
     args.run(args)

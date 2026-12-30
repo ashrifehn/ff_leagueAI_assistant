@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Ask questions about a fantasy football league's history"
 requires-python = ">=3.11"
 dependencies = [
+    "anthropic>=2.25",
     "keyring>=25",
     "python-dotenv>=1",
     "requests>=2.31",

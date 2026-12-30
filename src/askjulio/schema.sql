@@ -75,3 +75,30 @@ CREATE TABLE draft_picks (
     PRIMARY KEY (season, overall_pick),
     FOREIGN KEY (season, team_id) REFERENCES teams
 );
+
+-- One row per team per game, so a question about a manager needs no home/away logic.
+CREATE VIEW team_games AS
+WITH sides AS (
+    SELECT season, matchup_period, tier, winner, home_team_id AS team_id,
+           away_team_id AS opponent_id, home_points AS points,
+           away_points AS opponent_points, 'HOME' AS side
+    FROM matchups WHERE away_team_id IS NOT NULL AND winner != 'UNDECIDED'
+    UNION ALL
+    SELECT season, matchup_period, tier, winner, away_team_id, home_team_id,
+           away_points, home_points, 'AWAY'
+    FROM matchups WHERE away_team_id IS NOT NULL AND winner != 'UNDECIDED'
+)
+SELECT s.season,
+       s.matchup_period,
+       s.tier = 'NONE' AS regular_season,
+       TRIM(m.first_name || ' ' || m.last_name) AS manager,
+       t.name AS team,
+       s.points,
+       TRIM(om.first_name || ' ' || om.last_name) AS opponent,
+       s.opponent_points,
+       CASE s.winner WHEN 'TIE' THEN 'tie' WHEN s.side THEN 'win' ELSE 'loss' END AS result
+FROM sides s
+JOIN teams t ON t.season = s.season AND t.team_id = s.team_id
+JOIN members m ON m.member_id = t.member_id
+JOIN teams o ON o.season = s.season AND o.team_id = s.opponent_id
+JOIN members om ON om.member_id = o.member_id;
