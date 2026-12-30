@@ -1,0 +1,24 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Raw ESPN data: contains real names
+data/private/
+*_season_data.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Front end
+node_modules/
+dist/
+
+# macOS
+.DS_Store
