@@ -38,16 +38,24 @@ def season_standings(season: int) -> list[dict]:
     )
 
 
-# To finish a function below: replace the raise line, run its test, and put
-# @stat above it once the test passes.
-
-
+@stat
 def champions() -> list[dict]:
     """The manager and team that won the league in each finished season.
 
     Returns the columns season, manager and team, oldest season first.
     """
-    raise NotImplementedError
+    return query(
+        """
+        SELECT t.season, TRIM(m.first_name || ' ' || m.last_name) AS manager, t.name AS team
+        FROM teams t JOIN members m USING (member_id)
+        WHERE t.final_rank = 1
+        ORDER BY t.season
+        """
+    )
+
+
+# To finish a function below: replace the raise line, run its test, and put
+# @stat above it once the test passes.
 
 
 def highest_scores(limit: int = 10) -> list[dict]:
