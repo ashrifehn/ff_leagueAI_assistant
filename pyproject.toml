@@ -7,7 +7,12 @@ name = "askjulio"
 version = "0.1.0"
 description = "Ask questions about a fantasy football league's history"
 requires-python = ">=3.11"
-dependencies = ["python-dotenv>=1", "requests>=2.31"]
+dependencies = [
+    "keyring>=25",
+    "python-dotenv>=1",
+    "requests>=2.31",
+    "websocket-client>=1.8",
+]
 
 [project.scripts]
 askjulio = "askjulio.cli:main"

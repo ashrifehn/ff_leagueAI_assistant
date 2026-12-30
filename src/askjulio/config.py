@@ -1,13 +1,17 @@
 """Where private settings and data live. Nothing in here is ever committed."""
 
+import json
 import os
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+import keyring
 from dotenv import load_dotenv
+from keyring.errors import KeyringError, PasswordDeleteError
 
 RAW_DIR = Path("data/private/raw")
 DATABASE = Path("data/private/league.db")
+KEYCHAIN_ENTRY = ("askjulio", "espn")
 
 
 @dataclass(frozen=True)
@@ -19,15 +23,33 @@ class EspnSettings:
 
 
 def espn_settings() -> EspnSettings:
-    """Read the ESPN league ID and cookies from .env."""
+    """Use a filled-in .env if there is one, else the saved ESPN sign-in."""
     load_dotenv(".env")
     names = ("ESPN_LEAGUE_ID", "ESPN_S2", "ESPN_SWID")
-    values = {name: os.environ.get(name, "").strip() for name in names}
-    missing = [name for name, value in values.items() if not value]
-    if missing:
-        raise SystemExit(f"Fill in {', '.join(missing)} in your .env file first.")
-    return EspnSettings(
-        league_id=values["ESPN_LEAGUE_ID"],
-        espn_s2=values["ESPN_S2"],
-        swid=values["ESPN_SWID"],
-    )
+    values = [os.environ.get(name, "").strip() for name in names]
+    if all(values):
+        return EspnSettings(*values)
+    try:
+        saved = keyring.get_password(*KEYCHAIN_ENTRY)
+    except KeyringError:
+        saved = None
+    if saved:
+        return EspnSettings(**json.loads(saved))
+    raise SystemExit("Run `askjulio login` first, or fill in every ESPN line in .env.")
+
+
+def save_settings(settings: EspnSettings) -> None:
+    """Save the sign-in in the system keychain (Keychain on a Mac)."""
+    try:
+        keyring.set_password(*KEYCHAIN_ENTRY, json.dumps(asdict(settings)))
+    except KeyringError:
+        raise SystemExit(
+            "This computer has no keychain that Python can use. Fill in .env by hand instead."
+        ) from None
+
+
+def forget_settings() -> None:
+    try:
+        keyring.delete_password(*KEYCHAIN_ENTRY)
+    except PasswordDeleteError:
+        pass  # nothing was saved

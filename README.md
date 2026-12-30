@@ -13,20 +13,26 @@ Requires Python 3.11 or later.
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 git config core.hooksPath .githooks   # turns on the secret check
-cp .env.example .env
 pytest
 ```
 
 ## Load your league
 
-1. Sign in to [ESPN Fantasy](https://fantasy.espn.com) in your browser. Open the
-   developer tools, find the cookies for `espn.com`, and copy `espn_s2` and `SWID`
-   into `.env`. Add your league ID, which is the `leagueId` number in your league's
-   web address.
-2. Run `askjulio download 2018 2026` with your own first and last season.
-3. Run `askjulio build`.
+```sh
+askjulio login    # opens Chrome: sign in on ESPN's own page
+askjulio update   # downloads every season since 2018 and builds the database
+```
 
-Run both commands again to update. Finished weeks are not downloaded twice. The build
+`login` opens Chrome with a temporary, empty profile. You type your password into
+ESPN's page, and this code never asks for it or stores it. Once you are signed in, it
+keeps two session cookies in your system keychain (Keychain on a Mac), finds your
+league and deletes the temporary profile. `askjulio logout` removes the saved cookies.
+
+If the window does not work for you, fill in the ESPN lines in `.env` by hand: the
+`espn_s2` and `SWID` cookies for `espn.com` from your browser's developer tools, and
+the `leagueId` number from your league's web address.
+
+Run `askjulio update` again for new scores. Finished weeks are not downloaded twice. It
 compares the result with ESPN's own standings and matchup scores and prints any
 difference. ESPN has no official public API for this, so it can change without
 notice; check that your use fits its terms.
