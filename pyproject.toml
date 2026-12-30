@@ -7,13 +7,19 @@ name = "askjulio"
 version = "0.1.0"
 description = "Ask questions about a fantasy football league's history"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["python-dotenv>=1", "requests>=2.31"]
+
+[project.scripts]
+askjulio = "askjulio.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+askjulio = ["schema.sql"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
