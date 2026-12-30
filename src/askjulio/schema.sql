@@ -33,7 +33,8 @@ CREATE TABLE teams (
 CREATE TABLE matchups (
     season INTEGER NOT NULL,
     matchup_id INTEGER NOT NULL,
-    matchup_period INTEGER NOT NULL,        -- can span two NFL weeks in playoffs
+    matchup_period INTEGER NOT NULL,
+    weeks INTEGER NOT NULL,                 -- NFL weeks it covers: some playoff games take two
     tier TEXT NOT NULL,                     -- NONE means regular season
     home_team_id INTEGER NOT NULL,
     away_team_id INTEGER,                   -- NULL for a bye
@@ -79,17 +80,18 @@ CREATE TABLE draft_picks (
 -- One row per team per game, so a question about a manager needs no home/away logic.
 CREATE VIEW team_games AS
 WITH sides AS (
-    SELECT season, matchup_period, tier, winner, home_team_id AS team_id,
+    SELECT season, matchup_period, weeks, tier, winner, home_team_id AS team_id,
            away_team_id AS opponent_id, home_points AS points,
            away_points AS opponent_points, 'HOME' AS side
     FROM matchups WHERE away_team_id IS NOT NULL AND winner != 'UNDECIDED'
     UNION ALL
-    SELECT season, matchup_period, tier, winner, away_team_id, home_team_id,
+    SELECT season, matchup_period, weeks, tier, winner, away_team_id, home_team_id,
            away_points, home_points, 'AWAY'
     FROM matchups WHERE away_team_id IS NOT NULL AND winner != 'UNDECIDED'
 )
 SELECT s.season,
        s.matchup_period,
+       s.weeks,
        s.tier = 'NONE' AS regular_season,
        TRIM(m.first_name || ' ' || m.last_name) AS manager,
        t.name AS team,

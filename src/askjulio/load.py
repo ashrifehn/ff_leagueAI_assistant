@@ -68,10 +68,15 @@ def load_members(connection, league: dict) -> None:
         " first_name = excluded.first_name, last_name = excluded.last_name,"
         " display_name = excluded.display_name",
         [
-            (m["id"], m.get("firstName"), m.get("lastName"), m.get("displayName"))
+            (m["id"], tidy(m.get("firstName")), tidy(m.get("lastName")), m.get("displayName"))
             for m in league["members"]
         ],
     )
+
+
+def tidy(name: str | None) -> str:
+    """Remove stray spaces, which would stop a name from matching."""
+    return " ".join((name or "").split())
 
 
 def load_teams(connection, season: int, league: dict) -> None:
@@ -91,12 +96,14 @@ def load_teams(connection, season: int, league: dict) -> None:
 
 
 def load_matchups(connection, season: int, league: dict) -> None:
+    periods = league["settings"]["scheduleSettings"].get("matchupPeriods", {})
     for matchup in league["schedule"]:
         home, away = matchup["home"], matchup.get("away") or {}
         connection.execute(
-            "INSERT INTO matchups VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO matchups VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 season, matchup["id"], matchup["matchupPeriodId"],
+                len(periods.get(str(matchup["matchupPeriodId"]), [None])),
                 matchup.get("playoffTierType", "NONE"),
                 home["teamId"], away.get("teamId"),
                 home.get("totalPoints", 0), away.get("totalPoints"),

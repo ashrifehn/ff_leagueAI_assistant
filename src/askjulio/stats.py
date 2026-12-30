@@ -51,10 +51,11 @@ def champions() -> list[dict]:
 
 
 def highest_scores(limit: int = 10) -> list[dict]:
-    """The highest scores by one team in one game, across every season.
+    """The highest scores by one team in a single week, across every season.
 
     Returns the columns season, matchup_period, manager, points and opponent,
-    highest first. Playoff games count.
+    highest first. Playoff games count, but not games that cover two weeks,
+    because their totals are not comparable.
 
     Args:
         limit: How many scores to return.
