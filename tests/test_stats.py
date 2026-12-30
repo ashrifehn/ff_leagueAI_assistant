@@ -33,6 +33,7 @@ def test_champions():
 
 
 def test_highest_scores():
+    # Ana's 240 points took two weeks, so they do not count.
     assert answer(stats.highest_scores, 2) == [
         {
             "season": 2024, "matchup_period": 1, "manager": "Ana Reyes",
@@ -53,7 +54,7 @@ def test_head_to_head():
 
 
 def test_team_games_leaves_out_byes_and_unplayed_games():
-    assert query("SELECT COUNT(*) AS games FROM team_games") == [{"games": 10}]
+    assert query("SELECT COUNT(*) AS games FROM team_games") == [{"games": 12}]
 
 
 def test_stats_cannot_change_the_database():

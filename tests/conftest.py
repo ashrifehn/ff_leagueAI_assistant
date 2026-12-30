@@ -17,15 +17,17 @@ TEAMS = [
     (2024, 2, "New Aces", "a", 1, 0, 140.5, 90.0, 1, None),
 ]
 
-# season, id, period, tier, home, away, home_points, away_points, winner
+# season, id, period, weeks, tier, home, away, home_points, away_points, winner
 MATCHUPS = [
-    (2023, 1, 1, "NONE", 1, 2, 120.0, 100.0, "HOME"),
-    (2023, 2, 2, "NONE", 3, 1, 115.0, 90.0, "HOME"),
-    (2023, 3, 3, "NONE", 2, 3, 125.0, 70.0, "HOME"),
-    (2023, 4, 4, "WINNERS_BRACKET", 2, 1, 130.0, 95.0, "HOME"),
-    (2023, 5, 4, "WINNERS_BRACKET", 3, None, 60.0, None, "HOME"),
-    (2024, 1, 1, "NONE", 1, 2, 90.0, 140.5, "AWAY"),
-    (2024, 2, 2, "NONE", 1, 2, 0.0, 0.0, "UNDECIDED"),
+    (2023, 1, 1, 1, "NONE", 1, 2, 120.0, 100.0, "HOME"),
+    (2023, 2, 2, 1, "NONE", 3, 1, 115.0, 90.0, "HOME"),
+    (2023, 3, 3, 1, "NONE", 2, 3, 125.0, 70.0, "HOME"),
+    (2023, 4, 4, 1, "WINNERS_BRACKET", 2, 1, 130.0, 95.0, "HOME"),
+    (2023, 5, 4, 1, "WINNERS_BRACKET", 3, None, 60.0, None, "HOME"),
+    # Two weeks long, so this is not the highest score in one week.
+    (2023, 6, 5, 2, "WINNERS_CONSOLATION_LADDER", 1, 3, 240.0, 200.0, "HOME"),
+    (2024, 1, 1, 1, "NONE", 1, 2, 90.0, 140.5, "AWAY"),
+    (2024, 2, 2, 1, "NONE", 1, 2, 0.0, 0.0, "UNDECIDED"),
 ]
 
 
@@ -41,6 +43,6 @@ def league(tmp_path, monkeypatch):
         )
         connection.executemany("INSERT INTO members VALUES (?, ?, ?, NULL)", MEMBERS)
         connection.executemany("INSERT INTO teams VALUES (?,?,?,?,?,?,0,?,?,?,?)", TEAMS)
-        connection.executemany("INSERT INTO matchups VALUES (?,?,?,?,?,?,?,?,?)", MATCHUPS)
+        connection.executemany("INSERT INTO matchups VALUES (?,?,?,?,?,?,?,?,?,?)", MATCHUPS)
     connection.close()
     monkeypatch.setattr(config, "DATABASE", path)
